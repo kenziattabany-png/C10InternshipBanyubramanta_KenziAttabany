@@ -1,0 +1,61 @@
+<root BTCPP_format="4" main_tree_to_execute="AUVMission">
+  <BehaviorTree ID="AUVMission">
+    <KeepRunningUntilFailure>
+      <ReactiveFallback name="PriorityArbitrator">
+
+        <!-- PRIORITAS 1: Emergency Stop (Kill-Switch) -->
+        <ReactiveSequence name="EmergencyStopBranch">
+          <CheckEmergencyStop />
+          <SetPenColor r="255" g="255" b="0" width="4" />
+          <DriveForward speed="0.0" />
+        </ReactiveSequence>
+
+        <!-- PRIORITAS 2: Low Battery & Return-to-Home (RTH) -->
+        <ReactiveSequence name="LowBatteryRTHBranch">
+          <CheckBatteryLow threshold="20.0" />
+          <SetPenColor r="0" g="120" b="255" width="4" />
+          <Fallback name="RTHState">
+            <!-- Sudah tiba di titik home (< 0.5) -> berhenti diam -->
+            <Sequence name="HomeIdle">
+              <CheckAtHome target_x="5.5" target_y="5.5" tolerance="0.5" home_theta="{home_theta}" />
+              <DriveForward speed="0.0" />
+            </Sequence>
+            <!-- Belum tiba -> arahkan heading ke (5.5, 5.5) lalu melaju pulang -->
+            <Sequence name="ExecuteRTH">
+              <DriveForward speed="0.0" />
+              <Timeout msec="4000">
+                <RotateTurtle theta="{home_theta}" />
+              </Timeout>
+              <DriveToHome target_x="5.5" target_y="5.5" tolerance="0.5" speed="2.0" />
+            </Sequence>
+          </Fallback>
+        </ReactiveSequence>
+
+        <!-- PRIORITAS 3: Geofence Patrol & Recovery -->
+        <Fallback name="PatrolOrRecover">
+          <ReactiveSequence name="SafePatrol">
+            <CheckInsideBounds margin="2.0" escape_theta="{escape_theta}" />
+            <SetPenColor r="0" g="255" b="0" width="3" />
+            <Sequence name="CruiseStep">
+              <DriveForward speed="2.0" />
+              <Sleep msec="200" />
+            </Sequence>
+          </ReactiveSequence>
+
+          <Sequence name="BoundaryRecovery">
+            <DriveForward speed="0.0" />
+            <SetPenColor r="255" g="0" b="0" width="4" />
+            <Sleep msec="100" />
+            <RetryUntilSuccessful num_attempts="2">
+              <Timeout msec="4000">
+                <RotateTurtle theta="{escape_theta}" />
+              </Timeout>
+            </RetryUntilSuccessful>
+            <SetPenColor r="0" g="255" b="0" width="3" />
+          </Sequence>
+        </Fallback>
+
+      </ReactiveFallback>
+    </KeepRunningUntilFailure>
+  </BehaviorTree>
+</root>
