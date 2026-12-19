@@ -31,11 +31,15 @@ Buka 4 terminal:
    ```
 3. **MAVROS**
    ```bash
-   ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14551@
+   ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14550@
    ```
 4. **Controller Joystick**
    ```bash
    cd ~/C10InternshipBanyubramanta_KenziAttabany/final_project_individu
+   source /opt/ros/jazzy/setup.bash
+   ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'MANUAL'}"
+   ros2 service call /mavros/cmd/arming mavros_msgs/srv/CommandBool "{value: true}"
+   
    source install/setup.bash
    ros2 launch controller vaquita_teleop.launch.py
    ```
