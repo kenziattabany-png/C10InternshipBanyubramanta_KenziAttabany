@@ -104,14 +104,18 @@ cd ~/C10InternshipBanyubramanta_KenziAttabany/final_project_individu
 ### Terminal 3 — MAVROS (Penghubung ArduSub SITL ↔ ROS 2)
 ```bash
 source /opt/ros/jazzy/setup.bash
-ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14551@
+ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14550@
 ```
-*(Tunggu hingga muncul `CON: Got HEARTBEAT, connected.` — port `14550` tetap tersedia untuk QGroundControl).*
+*(Tunggu hingga muncul `CON: Got HEARTBEAT, connected.` — port `14551` juga tersedia bila ingin membuka QGroundControl bersamaan).*
 
-### Terminal 4 — Joystick Teleop Controller
+### Terminal 4 — Arming, Set Mode `ALT_HOLD` & Joystick Teleop Controller
 ```bash
 cd ~/C10InternshipBanyubramanta_KenziAttabany/final_project_individu
 source /opt/ros/jazzy/setup.bash
+ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'MANUAL'}"
+ros2 service call /mavros/cmd/arming mavros_msgs/srv/CommandBool "{value: true}"
+ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'ALT_HOLD'}"
+
 source install/setup.bash
 ros2 launch controller vaquita_teleop.launch.py
 ```
