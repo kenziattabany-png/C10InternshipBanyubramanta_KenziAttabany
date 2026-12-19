@@ -1,4 +1,4 @@
-# Final Project Individu — Mini-ROV WADUH (ROS 2 + Gazebo Harmonic + ArduSub SITL)
+# Final Project Individu — Simulasi Mini ROV
 
 Workspace **Final Project Individu Internship Crew 10 (C10) Banyubramanta ITS** yang mengintegrasikan simulasi **Mini-ROV WADUH** di Gazebo Harmonic, autopilot **ArduSub SITL + MAVROS**, kontrol **Xbox Joystick**, gripper, **3 kamera (2 window terpisah)**, serta **QR Code & Wall Label Detector**.
 
