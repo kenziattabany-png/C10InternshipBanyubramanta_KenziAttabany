@@ -1,0 +1,26 @@
+# ArduSub SITL parameters for WADUH ROV (6-Thruster BlueROV2 Vectored)
+# FRAME_CONFIG 2 = SUB_FRAME_VECTORED
+FRAME_CONFIG 2
+
+# Disable pre-arm hardware checks for Gazebo SITL
+ARMING_CHECK 0
+FS_GCS_ENABLE 0
+FS_LEAK_ENABLE 0
+FS_PILOT_INPUT 0
+FS_EKF_ACTION 0
+
+# Motor directions (all normal = 1; matched to Gazebo thruster axes)
+MOT_1_DIRECTION 1
+MOT_2_DIRECTION 1
+MOT_3_DIRECTION 1
+MOT_4_DIRECTION 1
+MOT_5_DIRECTION 1
+MOT_6_DIRECTION 1
+
+# Keep standard GCS sysid (255) so MAVLink never drops packets as loopback
+SYSID_MYGCS 255
+
+# Smooth responsiveness for SITL
+PILOT_SPEED 100
+PILOT_SPEED_UP 100
+PILOT_SPEED_DN 100

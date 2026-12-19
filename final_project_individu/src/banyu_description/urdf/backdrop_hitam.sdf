@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<sdf version="1.11">
+  <model name="backdrop_hitam">
+    <static>true</static>
+    <link name="body">
+      <inertial auto="true" />
+      <collision name="collision">
+        <density>10.0</density>
+        <geometry>
+          <mesh optimization="convex_decomposition">
+            <uri>model://banyu_description/meshes/backdrop_hitam.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://banyu_description/meshes/backdrop_hitam.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0 0 0 1</ambient>
+          <diffuse>0 0 0 1</diffuse>
+          <specular>0 0 0 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

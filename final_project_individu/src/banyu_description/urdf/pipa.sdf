@@ -1,0 +1,60 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="payload">
+
+    <static>true</static>
+    
+    <link name="base_link">
+      
+      <inertial>
+        <mass>2.5</mass> <inertia>
+          <ixx>0.01</ixx> <iyy>0.01</iyy> <izz>0.01</izz>
+          <ixy>0.0</ixy> <ixz>0.0</ixz> <iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+
+      <visual name="visual_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://banyu_description/meshes/pipa.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1</ambient>
+          <diffuse>0.5, 0.5, 0.5, 1.0</diffuse> </material>
+      </visual>
+
+      <!-- Collision is two primitives, not the STL. The payload hangs on this
+           by a hole and has to stay there for a whole mission run; ODE resolves
+           trimesh against trimesh by sampling, so the pair rattled hard enough
+           to walk the plate off the open end of the bar in about two minutes,
+           and filled the log with contact hash overflows doing it. Cylinders
+           are the shape this pipe actually is, and they contact analytically.
+           Dimensions are read off pipa.stl: 20 mm mast on the model's +Y at
+           20 mm out, rising 475 mm; 25 mm hook bar along -Y out to 37.5 mm. -->
+      <collision name="mast">
+        <pose>0 0.020 0.2375 0 0 0</pose>
+        <geometry>
+          <cylinder><radius>0.010</radius><length>0.475</length></cylinder>
+        </geometry>
+      </collision>
+      <collision name="hook_bar">
+        <pose>0 -0.0125 0 1.5708 0 0</pose>
+        <geometry>
+          <cylinder><radius>0.0125</radius><length>0.050</length></cylinder>
+        </geometry>
+      </collision>
+
+    </link>
+
+    <plugin filename="gz-sim-hydrodynamics-system"
+              name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <zWabsW>-50.0</zWabsW> 
+        <xUabsU>-50.0</xUabsU>
+        <yVabsV>-50.0</yVabsV>
+      </plugin>   
+      
+  </model>
+</sdf>

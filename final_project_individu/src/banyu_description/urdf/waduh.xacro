@@ -1,0 +1,396 @@
+<?xml version="1.0"?>
+<robot name="waduh" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ==================== BASE HULL (from waduh robot2.fbx) ==================== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://banyu_description/meshes/rov/robot2_hull_no_fingers.glb"/>
+      </geometry>
+    </visual>
+    <collision>
+      <!-- Primitive box for deterministic Gazebo Harmonic buoyancy volume calculation.
+           Volume = 0.40 * 0.24 * 0.22 = 0.02112 m^3 -> 21.12 kg displaced freshwater. -->
+      <origin xyz="0 0 0.0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.40 0.24 0.22"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Ballasted to 20.55 kg -> +0.57 kg (+5.6 N) positive buoyancy so WADUH Robot2
+           floats smoothly at the surface when disarmed and holds depth cleanly in ALT_HOLD.
+           CoM lowered to z=-0.05 m below CoB (z=0.0) for passive roll/pitch stability. -->
+      <mass value="20.55"/>
+      <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+      <inertia ixx="0.35" ixy="0" ixz="0" iyy="0.45" iyz="0" izz="0.50"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== MODEL POSE PUBLISHER ==================== -->
+  <gazebo>
+    <plugin filename="gz-sim-pose-publisher-system"
+            name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_model_pose>true</publish_model_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+      <static_publisher>false</static_publisher>
+      <update_frequency>30</update_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- ==================== HYDRODYNAMICS ==================== -->
+  <gazebo>
+    <plugin filename="gz-sim-hydrodynamics-system" name="gz::sim::systems::Hydrodynamics">
+      <link_name>base_link</link_name>
+      <xU>-20.0</xU>
+      <yV>-20.0</yV>
+      <zW>-25.0</zW>
+      <kP>-6.0</kP>
+      <mQ>-6.0</mQ>
+      <nR>-6.0</nR>
+      <xUabsU>-45.0</xUabsU>
+      <yVabsV>-45.0</yVabsV>
+      <zWabsW>-50.0</zWabsW>
+      <kPabsP>-30.0</kPabsP>
+      <mQabsQ>-30.0</mQabsQ>
+      <nRabsR>-30.0</nRabsR>
+    </plugin>
+  </gazebo>
+
+  <!-- ==================== 6x T200 THRUSTERS (SUB_FRAME_VECTORED) ==================== -->
+  <xacro:macro name="thruster_macro" params="thruster_id x y z roll pitch yaw">
+    <link name="thruster_body_${thruster_id}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://banyu_description/meshes/rov/robot2_t200.glb"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.045" length="0.095"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <!-- Neutrally buoyant: pi * 0.045^2 * 0.095 * 1000 = 0.604 kg -->
+        <mass value="0.604"/>
+        <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+      </inertial>
+    </link>
+
+    <joint name="joint_thruster_body_${thruster_id}" type="fixed">
+      <parent link="base_link"/>
+      <child link="thruster_body_${thruster_id}"/>
+      <origin xyz="${x} ${y} ${z}" rpy="${roll} ${pitch} ${yaw}"/>
+    </joint>
+
+    <link name="thruster_${thruster_id}">
+      <inertial>
+        <mass value="0.01"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
+    </link>
+
+    <joint name="joint_thruster_${thruster_id}" type="continuous">
+      <parent link="thruster_body_${thruster_id}"/>
+      <child link="thruster_${thruster_id}"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+
+    <gazebo>
+      <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+        <joint_name>joint_thruster_${thruster_id}</joint_name>
+        <thrust_coefficient>0.02</thrust_coefficient>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.076</propeller_diameter>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Exact CAD thruster positions from waduh robot2.fbx (ROS ENU: +X=Fwd, +Y=Left, +Z=Up) -->
+  <!-- Thruster 1: Front-Right (45 deg vectored) -->
+  <xacro:thruster_macro thruster_id="1" x="0.184"  y="-0.197" z="-0.091" roll="-1.5708" pitch="0.0" yaw="-0.7854"/>
+  <!-- Thruster 2: Front-Left (45 deg vectored) -->
+  <xacro:thruster_macro thruster_id="2" x="0.184"  y="0.197"  z="-0.091" roll="1.5708"  pitch="0.0" yaw="0.7854"/>
+  <!-- Thruster 3: Rear-Right (45 deg vectored) -->
+  <xacro:thruster_macro thruster_id="3" x="-0.184" y="-0.197" z="-0.092" roll="1.5708"  pitch="0.0" yaw="-2.3562"/>
+  <!-- Thruster 4: Rear-Left (45 deg vectored) -->
+  <xacro:thruster_macro thruster_id="4" x="-0.184" y="0.197"  z="-0.092" roll="-1.5708" pitch="0.0" yaw="2.3562"/>
+  <!-- Thruster 5: Vertical-Right -->
+  <xacro:thruster_macro thruster_id="5" x="0.0"    y="-0.181" z="0.096"  roll="0.0"     pitch="0.0" yaw="-1.5708"/>
+  <!-- Thruster 6: Vertical-Left -->
+  <xacro:thruster_macro thruster_id="6" x="0.0"    y="0.181"  z="0.096"  roll="0.0"     pitch="0.0" yaw="1.5708"/>
+
+  <!-- ==================== IMU SENSOR (for ArduSub SITL) ==================== -->
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <pose>0 0 0 3.141593 0 0</pose>
+      <always_on>1</always_on>
+      <update_rate>250</update_rate>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+
+  <!-- ==================== FRONT CAMERA (square camera inside kaca depan) ==================== -->
+  <link name="camera_front">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- Mounted at exact front face of kaca depan for the square camera (kamera v1:1) -->
+  <joint name="camera_joint_front" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_front"/>
+    <origin xyz="0.172 -0.006 0.015" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="camera_front">
+    <sensor name="camera_front_sensor" type="camera">
+      <pose>0 0 0 0 0 0</pose>
+      <camera>
+        <horizontal_fov>1.75</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>25.0</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>20</update_rate>
+      <visualize>true</visualize>
+      <topic>camera_front/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ==================== BOTTOM/ANGLED CAMERA (tube explorehd-epoxy) ==================== -->
+  <link name="camera_bottom">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- Mounted at the front lens face of the angled ExploreHD tube (explorehd-epoxy v1:1),
+       pitched +26 deg downward (0.45 rad) toward the manipulator and ahead -->
+  <joint name="camera_joint_bottom" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_bottom"/>
+    <origin xyz="0.272 0.0015 -0.075" rpy="0 0.45 0"/>
+  </joint>
+
+  <gazebo reference="camera_bottom">
+    <sensor name="camera_bottom_sensor" type="camera">
+      <pose>0 0 0 0 0 0</pose>
+      <camera>
+        <horizontal_fov>1.75</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>25.0</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>20</update_rate>
+      <visualize>true</visualize>
+      <topic>camera_bottom/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ==================== DOWNWARD CAMERA (3rd camera facing straight down) ==================== -->
+  <link name="camera_down">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- Mounted underneath base_link facing straight down (+90 deg pitch = 1.5708 rad) -->
+  <joint name="camera_joint_down" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_down"/>
+    <origin xyz="0.0 0.0 -0.13" rpy="0 1.5708 0"/>
+  </joint>
+
+  <gazebo reference="camera_down">
+    <sensor name="camera_down_sensor" type="camera">
+      <pose>0 0 0 0 0 0</pose>
+      <camera>
+        <horizontal_fov>1.75</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>25.0</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>20</update_rate>
+      <visualize>true</visualize>
+      <topic>camera_down/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+  <!-- ==================== ACTUAL ROBOT LONG-ARM 3-FINGER CAD GRIPPER ==================== -->
+  <xacro:macro name="cad_gripper_finger" params="id px py pz ax ay az">
+    <link name="gripper_finger_${id}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://banyu_description/meshes/rov/robot2_finger_${id}.stl"/>
+        </geometry>
+        <material name="cad_gripper_gray_${id}">
+          <color rgba="0.63 0.63 0.63 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0.042 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.055 0.005 0.005"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.02"/>
+        <origin xyz="0.035 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.0005" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0005"/>
+      </inertial>
+    </link>
+
+    <joint name="gripper_finger_${id}_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="gripper_finger_${id}"/>
+      <origin xyz="${px} ${py} ${pz}" rpy="0 0 0"/>
+      <axis xyz="${ax} ${ay} ${az}"/>
+      <limit lower="-0.25" upper="0.48" effort="5.0" velocity="2.0"/>
+      <dynamics damping="0.05" friction="0.01"/>
+    </joint>
+
+    <gazebo reference="gripper_finger_${id}">
+      <mu1>1.2</mu1>
+      <mu2>1.2</mu2>
+    </gazebo>
+
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>gripper_finger_${id}_joint</joint_name>
+        <topic>/model/waduh/gripper_cmd</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <p_gain>4.0</p_gain>
+        <cmd_max>1.5</cmd_max>
+        <cmd_min>-1.5</cmd_min>
+        <initial_position>-0.20</initial_position>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:cad_gripper_finger id="1" px="0.4384" py="0.0133"  pz="-0.1752" ax="0.0" ay="-0.7663" az="-0.6425"/>
+  <xacro:cad_gripper_finger id="2" px="0.4384" py="0.0126"  pz="-0.1253" ax="0.0" ay="0.7667"  az="-0.6420"/>
+  <xacro:cad_gripper_finger id="3" px="0.4384" py="-0.0315" pz="-0.1496" ax="0.0" ay="0.0199"  az="0.9998"/>
+
+  <!-- ==================== PAYLOAD ATTACH/DETACH ==================== -->
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system"
+            name="gz::sim::systems::DetachableJoint">
+      <parent_link>base_link</parent_link>
+      <child_model>payload</child_model>
+      <child_link>payload_link</child_link>
+      <attach_topic>/model/waduh/payload_attach</attach_topic>
+      <detach_topic>/model/waduh/payload_detach</detach_topic>
+    </plugin>
+  </gazebo>
+
+  <!-- ==================== ARDUPILOT PLUGIN (ArduSub SITL) ==================== -->
+  <gazebo>
+    <plugin filename="ArduPilotPlugin" name="ArduPilotPlugin">
+      <fdm_addr>127.0.0.1</fdm_addr>
+      <fdm_port_in>9002</fdm_port_in>
+      <fdm_port_out>9003</fdm_port_out>
+      <modelXYZToAirplaneXForwardZDown>0 0 0 3.141593 0 0</modelXYZToAirplaneXForwardZDown>
+      <gazeboXYZToNED>0 0 0 3.141593 0 0</gazeboXYZToNED>
+      <imuName>imu_sensor</imuName>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+
+      <!-- Channel 0 -> Thruster 1 (Front-Right) -->
+      <control channel="0">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_1</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_1/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+      <!-- Channel 1 -> Thruster 2 (Front-Left) -->
+      <control channel="1">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_2</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_2/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+      <!-- Channel 2 -> Thruster 3 (Rear-Right) -->
+      <control channel="2">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_3</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_3/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+      <!-- Channel 3 -> Thruster 4 (Rear-Left) -->
+      <control channel="3">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_4</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_4/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+      <!-- Channel 4 -> Thruster 5 (Vertical-Right) -->
+      <control channel="4">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_5</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_5/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+      <!-- Channel 5 -> Thruster 6 (Vertical-Left) -->
+      <control channel="5">
+        <type>COMMAND</type>
+        <jointName>joint_thruster_6</jointName>
+        <cmd_topic>/model/waduh/joint/joint_thruster_6/cmd_thrust</cmd_topic>
+        <offset>-0.5</offset>
+        <multiplier>-70</multiplier>
+      </control>
+    </plugin>
+  </gazebo>
+
+</robot>

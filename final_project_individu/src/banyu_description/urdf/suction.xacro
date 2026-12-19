@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<robot name="suction_gripper" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rov_suction" params="parent *origin">
+
+    <link name="servo_base">
+      <visual>
+      <origin xyz="0 0 0" rpy="1.57 -1.57 0"/>
+        <geometry>
+          <!-- <mesh filename="file://$(find banyu_description)/meshes/rov/servo.stl"/> -->
+          <mesh filename="package://banyu_description/meshes/rov/servo.stl"/>
+        </geometry>
+        <material name="dark_gray"><color rgba="0.2 0.2 0.2 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.57 -1.57 0"/>
+        <geometry>
+          <box size="0.02 0.04 0.05"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+      </inertial>
+    </link>
+
+    <!-- Joint untuk menempelkan servo_base ke parent (body ROV) -->
+    <joint name="suction_base_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="servo_base"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+    <link name="suction_cup">
+      <visual>
+        <geometry>
+          <!-- <mesh filename="file://$(find banyu_description)/meshes/rov/suction_cup.stl"/> -->
+          <mesh filename="package://banyu_description/meshes/rov/suction_cup.stl"/>
+        </geometry>
+        <material name="white"><color rgba="1 1 1 1"/></material>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="0.01" length="0.12"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.02"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
+    </link> 
+
+    <!-- Asumsi servo memutar suction cup (Revolute joint) -->
+    <joint name="servo_joint" type="revolute">
+      <parent link="servo_base"/>
+      <child link="suction_cup"/>
+      <!-- Sesuaikan origin xyz dengan titik sumbu rotasi servo yang sebenarnya -->
+      <origin xyz="-0.03 0.03 0" rpy="1.57 0 0"/> 
+      <axis xyz="1 0 0"/>
+      <limit lower="-1.57" upper="1.57" effort="10.0" velocity="1.0"/>
+    </joint>
+
+    <!-- Plugin Gazebo untuk mengontrol posisi joint servo -->
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>servo_joint</joint_name>
+        <!-- Topic ini nanti yang akan kamu publish untuk gerakin servo -->
+        <topic>/model/vaquita/servo_cmd</topic>
+        <p_gain>100.0</p_gain>
+        <d_gain>1.0</d_gain>
+      </plugin>
+
+      <!-- Plugin Gazebo untuk simulasi Suction Pump (Detachable Joint) -->
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>suction_cup</parent_link>
+        <child_model>payload</child_model>
+        <!-- payload_link, not base_link: payload used to share the name with
+             vaquita's root link; on attach gz merged both models into one
+             skeleton, renamed the duplicate to base_link(1), and the weld
+             misbehaved / ODE aborted. Link names must not collide. -->
+        <child_link>payload_link</child_link>
+        <attach_topic>/model/vaquita/suction_attach_internal</attach_topic>
+        <detach_topic>/model/vaquita/suction_detach_internal</detach_topic>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+
+  <!-- ========================================================== -->
+  <!-- PREVIEW HANYA UNTUK EXTENSION VSCODE                       -->
+  <!-- Di-comment karena file ini di-include vaquita.xacro:       -->
+  <!-- instansiasi kedua di sini memunculkan DUPLIKAT             -->
+  <!-- servo_base/suction_cup/suction_base_joint/servo_joint      -->
+  <!-- beserta plugin-nya di robot vaquita (URDF tidak valid).    -->
+  <!-- Uncomment sementara kalau mau preview standalone.          -->
+  <!-- ========================================================== -->
+  <!-- <link name="dummy_base"/>
+  <xacro:rov_suction parent="dummy_base">
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:rov_suction> -->
+
+</robot>
