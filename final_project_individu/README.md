@@ -12,8 +12,6 @@ Workspace **Final Project Individu Internship Crew 10 (C10) Banyubramanta ITS** 
 | **NRP** | 5052261050 |
 | **Departemen** | Statistika |
 | **Jurusan** | Sains Data |
-| **Batch** | Crew 10 (C10) Internship Banyubramanta ITS |
-| **GitHub** | [@kenziattabany-png](https://github.com/kenziattabany-png) |
 
 ---
 
