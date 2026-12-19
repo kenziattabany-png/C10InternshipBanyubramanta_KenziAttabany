@@ -39,6 +39,7 @@ Buka 4 terminal:
    source /opt/ros/jazzy/setup.bash
    ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'MANUAL'}"
    ros2 service call /mavros/cmd/arming mavros_msgs/srv/CommandBool "{value: true}"
+   ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'ALT_HOLD'}"
    
    source install/setup.bash
    ros2 launch controller vaquita_teleop.launch.py
