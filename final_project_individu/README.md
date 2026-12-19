@@ -97,13 +97,7 @@ Buka **4 terminal** secara berurutan:
 
 ---
 
-## 6. Penjelasan Tugas Final Project & Package yang Digunakan
-
-### Tugas Final Project
-1. **Simulasi Fisika Mini-ROV WADUH**: Model 6× T200 vectored thruster, buoyancy, hydrodynamics, IMU, dan 3-finger gripper di kolam KKI Gazebo Harmonic.
-2. **Teleoperasi Joystick → ArduSub**: Kendali manual 4-DOF (surge, sway, heave, yaw), arming/mode `ALT_HOLD`, kill-switch, dan gripper melalui joystick Xbox + MAVROS.
-3. **Sistem 3 Kamera (2 Window Terpisah)**: Split-screen Front | Bottom Camera (`camera_split_view.py`) dan window terpisah khusus Downward Camera (`camera_down_view.py`) yang menghadap lurus ke bawah ROV.
-4. **QR Code Scanner & Wall Matching**: Scan & decode QR Code secara real-time pada kamera bawah (serta kamera depan/serong) dan pencocokan terhadap label dinding `A/B/C/D`.
+## 6. Package yang Digunakan
 
 ### Package Internal
 - **`src/banyu_description`**:
