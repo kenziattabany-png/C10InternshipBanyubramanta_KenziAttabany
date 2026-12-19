@@ -97,11 +97,6 @@ Buka **4 terminal** secara berurutan:
 - **Stick Kanan (Horizontal)**: Yaw kiri/kanan
 - **RT / LT**: Naik / turun (depth)
 
-**Monitor QR Kamera Bawah:**
-```bash
-ros2 topic echo /down_camera/qr
-```
-
 ---
 
 ## 6. Penjelasan Tugas Final Project & Package yang Digunakan
