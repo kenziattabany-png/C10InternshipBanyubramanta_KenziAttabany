@@ -19,21 +19,7 @@ Workspace **Final Project Individu Internship Crew 10 (C10) Banyubramanta ITS** 
 
 ## 2. Gambaran Arsitektur
 
-```mermaid
-flowchart LR
-    JOY["Xbox Joystick<br/>(joy_node)"] -->|/joy| CTRL["controller_node<br/>(ROS 2)"]
-    CTRL -->|/cmd_vel| BRIDGE_MAV["cmd_vel_to_mavros"]
-    CTRL -->|/mavros/cmd/arming & set_mode| MAVROS["MAVROS"]
-    CTRL -->|/waduh/take_ball_cmd| MECH["mechanism_controller.py"]
-    BRIDGE_MAV -->|/mavros/rc/override| MAVROS
-    MAVROS <-->|UDP 14550 / 14551| SITL["ArduSub SITL<br/>(sim_vehicle.py)"]
-    SITL <-->|JSON FDM 9002/9003| GZ["Gazebo Harmonic<br/>(WADUH ROV + Kolam)"]
-    MECH -->|/model/waduh/*_cmd| GZ_BRIDGE["ros_gz_bridge"]
-    GZ <--> GZ_BRIDGE
-    GZ_BRIDGE -->|/front_camera/image_raw<br/>/bottom_camera/image_raw<br/>/down_camera/image_raw| DET["qr_wall_detector.py<br/>(QR & Wall A/B/C/D)"]
-    DET -->|/front_camera/annotated<br/>/bottom_camera/annotated| VIEW1["camera_split_view.py<br/>(Window 1: Front | Bottom)"]
-    DET -->|/down_camera/annotated| VIEW2["camera_down_view.py<br/>(Window 2: Downward QR)"]
-```
+![Arsitektur Final Project Individu](docs/arsitektur_fp.png)
 
 ---
 
@@ -149,3 +135,11 @@ ros2 topic echo /down_camera/qr
 - **`joy`**: Driver joystick Xbox di ROS 2 (`/joy`).
 - **`ArduSub SITL` & `ardupilot_gazebo`**: Firmware autopilot bawah air dan plugin FDM JSON.
 - **`OpenCV` & `NumPy`**: Pemrosesan citra, QR detection, wall matching, dan visualisasi window.
+
+---
+
+## 7. Dokumentasi Simulasi
+
+Tampilan simulasi Gazebo Harmonic bersama 2 window kamera (**Front | Bottom Camera** dengan deteksi `WALL A | TRUE` dan window terpisah **Downward Camera** yang memindai `QR: A`):
+
+![Dokumentasi Simulasi Mini-ROV WADUH](docs/dokumentasi_simulasi.png)
