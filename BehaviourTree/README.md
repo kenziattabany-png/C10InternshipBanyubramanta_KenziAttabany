@@ -55,7 +55,7 @@ ros2 run auv_mission_bt auv_mission_bt
 ```
 
 ### Terminal 3 — Skenario Pengujian
-Jalankan perintah berikut satu per satu untuk menguji setiap skenario:
+Bisa kita uji coba dengan perintah-perintah di bawah ini:
 
 ```bash
 # 1. Uji Geofence Recovery (teleport ke dekat dinding)
