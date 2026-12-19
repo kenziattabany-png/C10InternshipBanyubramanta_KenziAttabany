@@ -1,27 +1,17 @@
 # Final Project Individu — Simulasi Mini ROV
 
-Workspace **Final Project Individu Internship Crew 10 (C10) Banyubramanta ITS** yang mengintegrasikan simulasi **Mini-ROV WADUH** di Gazebo Harmonic, autopilot **ArduSub SITL + MAVROS**, kontrol **Xbox Joystick**, gripper, **3 kamera (2 window terpisah)**, serta **QR Code & Wall Label Detector**.
+Simulasi **Mini-ROV WADUH** di Gazebo Harmonic, autopilot **ArduSub SITL + MAVROS**, kontrol **Xbox Joystick**, gripper, **2 kamera**, serta **QR Code & Wall Label Detector**.
 
 ---
 
-## 1. Identitas Diri
 
-| Field | Keterangan |
-| :--- | :--- |
-| **Nama** | Kenzi Attabany |
-| **NRP** | 5052261050 |
-| **Departemen** | Statistika |
-| **Jurusan** | Sains Data |
-
----
-
-## 2. Gambaran Arsitektur
+## 1. Gambaran Arsitektur
 
 ![Arsitektur Final Project Individu](docs/arsitektur_fp.png)
 
 ---
 
-## 3. Dependensi
+## 2. Dependensi
 
 - **Ubuntu 24.04 LTS** + **ROS 2 Jazzy Jalisco**
 - **Gazebo Harmonic** (`ros-jazzy-ros-gz`)
@@ -44,7 +34,7 @@ sudo apt install -y \
 
 ---
 
-## 4. Langkah Instalasi & Build
+## 3. Langkah Instalasi & Build
 
 ```bash
 cd ~/C10InternshipBanyubramanta_KenziAttabany/final_project_individu
@@ -55,7 +45,7 @@ source install/setup.bash
 
 ---
 
-## 5. How to Run
+## 4. How to Run
 
 Buka **4 terminal** secara berurutan:
 
@@ -97,7 +87,7 @@ Buka **4 terminal** secara berurutan:
 
 ---
 
-## 6. Package yang Digunakan
+## 5. Package yang Digunakan
 
 ### Package Internal
 - **`src/banyu_description`**:
@@ -125,7 +115,7 @@ Buka **4 terminal** secara berurutan:
 
 ---
 
-## 7. Dokumentasi Simulasi
+## 6. Dokumentasi Simulasi
 
 Tampilan simulasi Gazebo Harmonic bersama 2 window kamera (**Front | Bottom Camera** dengan deteksi `WALL A | TRUE` dan window terpisah **Downward Camera** yang memindai `QR: A`):
 
