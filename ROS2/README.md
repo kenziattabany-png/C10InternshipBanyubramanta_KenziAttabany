@@ -1,8 +1,8 @@
 # ROS 2 Controller Package (Xbox Joystick to `/cmd_vel`)
 
-Package `controller` membaca input joystick Xbox melalui topic `/joy` (menggunakan `joy_node` dari `ros-jazzy-joy`) dan mengirimkan perintah pergerakan (`x`, `y`, `depth`, dan `yaw`) sebagai pesan `geometry_msgs/msg/Twist` ke topic `/cmd_vel`.
+Package `controller` membaca input joystick Xbox atau controller manapun melalui topic `/joy` dan mengirimkan perintah pergerakan (`x`, `y`, `depth`, dan `yaw`) sebagai pesan `geometry_msgs/msg/Twist` ke topic `/cmd_vel`.
 
-## 1. Prasyarat
+## 1. Syarat
 
 - Ubuntu 24.04 dengan **ROS 2 Jazzy** terpasang
 - Joystick / controller Xbox terhubung ke komputer
@@ -22,8 +22,6 @@ cd C10InternshipBanyubramanta_KenziAttabany/ROS2
 
 ## 3. Build Package
 
-Pastikan environment ROS 2 Jazzy sudah di-source, lalu build workspace dengan `colcon`:
-
 ```bash
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select controller
@@ -31,8 +29,6 @@ source install/setup.bash
 ```
 
 ## 4. Cara Menjalankan
-
-Buka 3 terminal terpisah (atau gunakan tmux), dan pastikan di setiap terminal sudah menjalankan:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -50,10 +46,6 @@ ros2 run joy joy_node
 ros2 run controller controller_node
 ```
 
-*(Opsional)* Parameter `deadzone` (default `0.10`) dan `max_speed` (default `1.0`) dapat diubah saat menjalankan node:
-```bash
-ros2 run controller controller_node --ros-args -p deadzone:=0.15 -p max_speed:=1.5
-```
 
 ### Terminal 3 — Verifikasi Output `/cmd_vel`
 ```bash

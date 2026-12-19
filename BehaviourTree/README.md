@@ -6,7 +6,7 @@ Package `auv_mission_bt` mensimulasikan misi AUV sederhana di Turtlesim mengguna
 2. **Low Battery & Return-to-Home (RTH)** (`/battery_level <= 20.0`) — Mengubah warna pena menjadi biru dan kembali ke titik home `(5.5, 5.5)`.
 3. **Geofence Recovery & Patrol** — Berpatroli dengan pena hijau di dalam geofence (`margin="2.0"`), serta berbalik arah dengan pena merah jika mendekati/keluar batas.
 
-## 1. Prasyarat
+## 1. Syarat
 
 - Ubuntu 24.04 dengan **ROS 2 Jazzy** terpasang
 - Package ROS 2 yang dibutuhkan:
@@ -55,7 +55,7 @@ ros2 run auv_mission_bt auv_mission_bt
 ```
 
 ### Terminal 3 — Skenario Pengujian
-Jalankan perintah berikut satu per satu untuk menguji setiap skenario:
+Bisa kita uji coba dengan perintah-perintah di bawah ini:
 
 ```bash
 # 1. Uji Geofence Recovery (teleport ke dekat dinding)

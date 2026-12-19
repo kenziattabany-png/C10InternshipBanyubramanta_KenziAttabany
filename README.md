@@ -9,9 +9,10 @@ Repository dokumentasi dan implementasi seluruh tugas **Internship Crew 10 (C10)
 | Field | Keterangan |
 | :--- | :--- |
 | **Nama** | Kenzi Attabany |
-| **NRP** | *(isi NRP Anda)* |
-| **Departemen** | *(isi Departemen Anda)* |
-| **Divisi / Batch** | Programming — Crew 10 (C10) Internship Banyubramanta ITS |
+| **NRP** | 5052261050 |
+| **Departemen** | Statistika |
+| **Jurusan** | Sains Data |
+| **Batch** | Crew 10 (C10) Internship Banyubramanta ITS |
 | **GitHub** | [@kenziattabany-png](https://github.com/kenziattabany-png) |
 
 ---
