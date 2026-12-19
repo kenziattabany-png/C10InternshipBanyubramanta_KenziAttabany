@@ -22,8 +22,6 @@ cd C10InternshipBanyubramanta_KenziAttabany/ROS2
 
 ## 3. Build Package
 
-Pastikan environment ROS 2 Jazzy sudah di-source, lalu build workspace dengan `colcon`:
-
 ```bash
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select controller
@@ -31,8 +29,6 @@ source install/setup.bash
 ```
 
 ## 4. Cara Menjalankan
-
-Buka 3 terminal terpisah (atau gunakan tmux), dan pastikan di setiap terminal sudah menjalankan:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
